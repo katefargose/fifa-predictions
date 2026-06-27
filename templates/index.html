@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Match Predictions</title>
+</head>
+<body>
+  <h1>Match Predictions</h1>
+  <div id="prediction">Loading...</div>
+
+  <script>
+    const FIXTURE_ID = 1489413;
+
+    fetch(`/api/predictions/${FIXTURE_ID}`)
+      .then(res => res.json())
+      .then(data => {
+        const match = data.response[0];
+
+        if (!match) {
+          document.getElementById("prediction").textContent = "No prediction available for this fixture.";
+          return;
+        }
+
+        const home = match.teams.home.name;
+        const away = match.teams.away.name;
+        const winner = match.predictions.winner?.name ?? "No prediction";
+        const pct = match.predictions.percent;
+
+        document.getElementById("prediction").innerHTML = `
+          <h2>${home} vs ${away}</h2>
+          <p><strong>Predicted winner:</strong> ${winner}</p>
+          <ul>
+            <li>${home} win: ${pct.home}</li>
+            <li>Draw: ${pct.draw}</li>
+            <li>${away} win: ${pct.away}</li>
+          </ul>
+        `;
+      })
+      .catch(err => {
+        document.getElementById("prediction").textContent = "Error fetching prediction: " + err.message;
+      });
+  </script>
+</body>
+</html>
