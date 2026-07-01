@@ -3,9 +3,115 @@
 <head>
   <meta charset="UTF-8">
   <title>Match Predictions</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #0f1923;
+      color: #d0d8e0;
+      font-family: system-ui, sans-serif;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    header {
+      border-bottom: 1px solid #2a3a4a;
+      padding-bottom: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #7eb8c9;
+    }
+
+    #prediction {
+      color: #6b7a8d;
+      font-size: 1rem;
+    }
+
+    .card {
+      background: #162030;
+      border: 1px solid #243040;
+      border-radius: 8px;
+      padding: 2rem;
+      max-width: 600px;
+    }
+
+    .teams {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      color: #d0d8e0;
+      line-height: 1.4;
+    }
+
+    .teams span {
+      color: #4a5a6a;
+      font-weight: 400;
+      font-size: 1.1rem;
+      margin: 0 0.75rem;
+    }
+
+    .winner-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #4a5a6a;
+      margin-bottom: 0.25rem;
+    }
+
+    .winner-name {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #7eb8c9;
+      margin-bottom: 1.5rem;
+    }
+
+    .percentages {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .pct-box {
+      flex: 1;
+      background: #0f1923;
+      border: 1px solid #243040;
+      border-radius: 6px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .pct-box .label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #4a5a6a;
+      margin-bottom: 0.4rem;
+    }
+
+    .pct-box .value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #d0d8e0;
+    }
+
+    .pct-box.highlight .value {
+      color: #7eb8c9;
+    }
+  </style>
 </head>
 <body>
-  <h1>Match Predictions</h1>
+  <header>
+    <h1>Match Predictions</h1>
+  </header>
+
   <div id="prediction">Loading...</div>
 
   <script>
@@ -26,14 +132,29 @@
         const winner = match.predictions.winner?.name ?? "No prediction";
         const pct = match.predictions.percent;
 
+        const homeHighlight = winner === home ? "highlight" : "";
+        const awayHighlight = winner === away ? "highlight" : "";
+
         document.getElementById("prediction").innerHTML = `
-          <h2>${home} vs ${away}</h2>
-          <p><strong>Predicted winner:</strong> ${winner}</p>
-          <ul>
-            <li>${home} win: ${pct.home}</li>
-            <li>Draw: ${pct.draw}</li>
-            <li>${away} win: ${pct.away}</li>
-          </ul>
+          <div class="card">
+            <div class="teams">${home} <span>vs</span> ${away}</div>
+            <div class="winner-label">Predicted winner</div>
+            <div class="winner-name">${winner}</div>
+            <div class="percentages">
+              <div class="pct-box ${homeHighlight}">
+                <div class="label">${home}</div>
+                <div class="value">${pct.home}</div>
+              </div>
+              <div class="pct-box">
+                <div class="label">Draw</div>
+                <div class="value">${pct.draw}</div>
+              </div>
+              <div class="pct-box ${awayHighlight}">
+                <div class="label">${away}</div>
+                <div class="value">${pct.away}</div>
+              </div>
+            </div>
+          </div>
         `;
       })
       .catch(err => {
