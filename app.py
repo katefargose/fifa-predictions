@@ -1,5 +1,6 @@
 import os
 import requests
+from datetime import date
 from flask import Flask, jsonify, render_template
 from dotenv import load_dotenv
 
@@ -14,6 +15,26 @@ API_BASE = "https://v3.football.api-sports.io"
 @app.route("/")
 def index():
     return render_template("index.html")
+
+
+@app.route("/api/fixtures/today")
+def get_fixtures_today():
+    today = date.today().isoformat()
+    response = requests.get(
+        f"{API_BASE}/fixtures",
+        params={"date": today},
+        headers={"x-apisports-key": API_KEY},
+    )
+    data = response.json()
+    fixtures = [
+        {
+            "fixture_id": f["fixture"]["id"],
+            "home": f["teams"]["home"]["name"],
+            "away": f["teams"]["away"]["name"],
+        }
+        for f in data.get("response", [])
+    ]
+    return jsonify(fixtures)
 
 
 @app.route("/api/predictions/<int:fixture_id>")

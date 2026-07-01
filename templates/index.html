@@ -31,7 +31,10 @@
       color: #7eb8c9;
     }
 
-    #prediction {
+    #predictions {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
       color: #6b7a8d;
       font-size: 1rem;
     }
@@ -45,6 +48,10 @@
     }
 
     .teams {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 0.75rem;
       font-size: 1.5rem;
       font-weight: 700;
       margin-bottom: 1.25rem;
@@ -52,11 +59,10 @@
       line-height: 1.4;
     }
 
-    .teams span {
+    .teams .vs {
       color: #4a5a6a;
       font-weight: 400;
       font-size: 1.1rem;
-      margin: 0 0.75rem;
     }
 
     .winner-label {
@@ -112,53 +118,82 @@
     <h1>Match Predictions</h1>
   </header>
 
-  <div id="prediction">Loading...</div>
+  <div id="predictions">Loading...</div>
 
   <script>
-    const FIXTURE_ID = 1489413;
+    function buildCard(fixture, predData) {
+      const match = predData.response[0];
+      if (!match) return null;
 
-    fetch(`/api/predictions/${FIXTURE_ID}`)
+      const home = fixture.home;
+      const away = fixture.away;
+      const winner = match.predictions.winner?.name ?? null;
+      if (!winner) return null;
+
+      const pct = match.predictions.percent;
+      const homeHighlight = winner === home ? "highlight" : "";
+      const awayHighlight = winner === away ? "highlight" : "";
+
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="teams"><span>${home}</span><span class="vs">vs</span><span>${away}</span></div>
+        <div class="winner-label">Predicted winner</div>
+        <div class="winner-name">${winner}</div>
+        <div class="percentages">
+          <div class="pct-box ${homeHighlight}">
+            <div class="label">${home}</div>
+            <div class="value">${pct.home}</div>
+          </div>
+          <div class="pct-box">
+            <div class="label">Draw</div>
+            <div class="value">${pct.draw}</div>
+          </div>
+          <div class="pct-box ${awayHighlight}">
+            <div class="label">${away}</div>
+            <div class="value">${pct.away}</div>
+          </div>
+        </div>
+      `;
+      return card;
+    }
+
+    const container = document.getElementById("predictions");
+
+    fetch("/api/fixtures/today")
       .then(res => res.json())
-      .then(data => {
-        const match = data.response[0];
-
-        if (!match) {
-          document.getElementById("prediction").textContent = "No prediction available for this fixture.";
+      .then(fixtures => {
+        if (!fixtures.length) {
+          container.textContent = "No fixtures scheduled for today.";
           return;
         }
 
-        const home = match.teams.home.name;
-        const away = match.teams.away.name;
-        const winner = match.predictions.winner?.name ?? "No prediction";
-        const pct = match.predictions.percent;
+        return Promise.allSettled(
+          fixtures.map(f =>
+            fetch(`/api/predictions/${f.fixture_id}`)
+              .then(res => res.json())
+              .then(predData => ({ fixture: f, predData }))
+          )
+        ).then(results => {
+          container.innerHTML = "";
 
-        const homeHighlight = winner === home ? "highlight" : "";
-        const awayHighlight = winner === away ? "highlight" : "";
+          let shown = 0;
+          for (const result of results) {
+            if (result.status !== "fulfilled") continue;
+            const { fixture, predData } = result.value;
+            const card = buildCard(fixture, predData);
+            if (!card) continue;
+            container.appendChild(card);
+            shown++;
+          }
 
-        document.getElementById("prediction").innerHTML = `
-          <div class="card">
-            <div class="teams">${home} <span>vs</span> ${away}</div>
-            <div class="winner-label">Predicted winner</div>
-            <div class="winner-name">${winner}</div>
-            <div class="percentages">
-              <div class="pct-box ${homeHighlight}">
-                <div class="label">${home}</div>
-                <div class="value">${pct.home}</div>
-              </div>
-              <div class="pct-box">
-                <div class="label">Draw</div>
-                <div class="value">${pct.draw}</div>
-              </div>
-              <div class="pct-box ${awayHighlight}">
-                <div class="label">${away}</div>
-                <div class="value">${pct.away}</div>
-              </div>
-            </div>
-          </div>
-        `;
+          if (shown === 0) {
+            container.textContent = "No prediction data available for today's fixtures.";
+          }
+        });
       })
       .catch(err => {
-        document.getElementById("prediction").textContent = "Error fetching prediction: " + err.message;
+        container.textContent = "Error loading fixtures: " + err.message;
       });
   </script>
 </body>

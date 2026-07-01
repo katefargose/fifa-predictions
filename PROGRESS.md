@@ -11,6 +11,16 @@
 - Built HTML frontend (templates/index.html) served at /
   - Fetches and displays team names, predicted winner, win/draw/loss percentages
   - Currently hardcoded to fixture 1489413
+- Styled prediction page
+  - Dark navy background (#0f1923), dusty blue accent (#7eb8c9)
+  - Card layout with three percentage boxes (home / draw / away)
+  - Predicted winner box highlighted in accent color
+- Made fixture display dynamic
+  - New GET /api/fixtures/today route fetches today's fixtures from API-Football
+  - Frontend fetches all predictions in parallel (Promise.allSettled)
+  - Fixtures with no prediction data are silently skipped
+  - Fixed team name wrapping in card header (flex layout, each element its own item)
+- **v1 functionally complete** — live data, styled cards, dynamic fixtures
 
 ## In Progress
 - Nothing active
@@ -25,9 +35,8 @@
   and fast to iterate on
 
 ## Next Steps (v1 — do these first)
-- Style the prediction page (clean cards, one accent color)
+- Nothing — v1 is complete
 
 ## Future Considerations (post-v1)
-- Make the fixture ID dynamic (input field or URL param) instead of hardcoded
 - Fixture search or date picker to browse upcoming matches
 - Caching API responses to stay within free-tier rate limits
